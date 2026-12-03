@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12343b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>購買紀錄</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#12343b;--sub:#5d7076;--line:#d6dde2;--promo:#f2b134;--yes:#2e8b57;--no:#c8553d;--r:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a1d;--card:#172a2e;--ink:#e6f0f2;--sub:#93a9ae;--line:#2a4046}}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 90px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 6px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;font-weight:800;letter-spacing:.02em}
+.row{display:flex;gap:8px;align-items:center}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.chip{flex:none;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;cursor:pointer;border:1px solid var(--line)}
+.ph{aspect-ratio:1;background:var(--line) center/cover;position:relative;display:grid;place-items:center;color:var(--sub);font-size:13px}
+.tag{position:absolute;left:8px;top:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.t-yes{background:var(--yes)}.t-no{background:var(--no)}
+.t-promo{left:auto;right:8px;background:var(--promo);color:#3b2a00}
+.info{padding:9px 11px 11px}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt{color:var(--sub);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up{margin-top:4px;font-weight:800;font-size:16px}
+.up small{font-weight:500;color:var(--sub);font-size:12px}
+.low{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--yes);color:#fff;font-weight:700}
+.pt{display:inline-block;margin-left:4px;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--promo);color:#3b2a00;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:50px 20px}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:30px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10;align-items:flex-end}
+#sheet2{z-index:12}
+.sheet.show{display:flex}
+.pane{background:var(--bg);width:100%;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.pane h2{font-size:17px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pick{height:170px;border-radius:var(--r);border:2px dashed var(--line);background:var(--card) center/contain no-repeat;display:grid;place-items:center;color:var(--sub);cursor:pointer;margin:0;font-size:15px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.seg button.on[data-v="yes"]{background:var(--yes);color:#fff;border-color:var(--yes)}
+.seg button.on[data-v="no"]{background:var(--no);color:#fff;border-color:var(--no)}
+.seg button.on[data-v=""],.seg button.on[data-v="1"],.seg button.on[data-v="0"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calc{margin-top:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btns button{flex:1;padding:13px;border-radius:12px;border:0;font-weight:700}
+.b1{background:var(--ink);color:var(--bg)}.b2{background:var(--card);border:1px solid var(--line)!important}.b3{background:var(--no);color:#fff}
+.menu{font-size:13px;color:var(--sub);text-align:center;padding:6px 0 20px;line-height:2}
+.menu a{color:var(--ink);text-decoration:underline;margin:0 8px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sug span{padding:5px 11px;border-radius:99px;background:var(--promo);color:#3b2a00;font-size:13px;cursor:pointer}
+.rh{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}
+.rh b{font-size:15px}
+.rec{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin-top:6px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.addrec{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px dashed var(--ink);background:transparent;font-weight:700}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#lock.show{display:flex}
+.lk{width:100%;max-width:300px;text-align:center}
+#dots{display:flex;gap:12px;justify-content:center;margin:18px 0 6px}
+#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+#dots i.on{background:var(--ink)}
+#lkM{min-height:22px;color:var(--no);font-size:13px}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+#pad button{height:60px;font-size:22px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row"><h1 style="flex:1">購買紀錄</h1>
+    <select id="sort" style="width:auto"><option value="new">最近購買</option><option value="up">最低單價</option><option value="name">名稱</option></select></div>
+  <input id="q" placeholder="搜尋產品、品牌、通路、備註…" style="margin-top:8px">
+  <div class="chips" id="status"></div>
+  <div class="chips" id="cats"></div>
+</header>
+<div class="grid" id="list"></div>
+<div class="menu"><a id="exp">匯出備份</a><a id="pin">設定 PIN 鎖</a><label id="imp" for="impf" style="text-decoration:underline;margin:0 8px;color:var(--ink)">匯入備份</label><input type="file" id="impf" accept=".json,application/json" class="vh"></div>
+<button class="fab" id="add" aria-label="新增產品">＋</button>
+
+<div class="sheet" id="sheet"><div class="pane">
+  <h2 id="ttl">新增產品</h2>
+  <label class="pick" id="pick" for="file">點此拍照或選擇截圖</label>
+  <input type="file" id="file" accept="image/*" class="vh">
+  <label>產品名稱</label><input id="name" placeholder="輸入名稱，會自動比對已記錄的產品">
+  <div class="sug" id="sug"></div>
+  <label>廠商／品牌名稱</label><input id="brand" placeholder="例：統一、花王">
+  <label>類別</label><select id="catSel"></select><input id="cat" placeholder="輸入新類別" style="margin-top:6px" hidden>
+  <label>值得回購？</label>
+  <div class="seg" id="buySeg"><button data-v="yes">值得</button><button data-v="">未決定</button><button data-v="no">不回購</button></div>
+  <label>備註</label><textarea id="note" rows="2"></textarea>
+  <div class="rh"><b>購買紀錄</b><span class="mt" id="rangeInfo"></span></div>
+  <div id="recs"></div>
+  <button class="addrec" id="addRec">＋新增一次購買紀錄</button>
+  <div class="mt" style="margin-top:6px">新增或修改購買紀錄後，要按下方「儲存」才會存入。</div>
+  <div class="btns"><button class="b2" id="cancel">取消</button><button class="b3" id="del" hidden>刪除產品</button><button class="b1" id="save">儲存</button></div>
+</div></div>
+
+<div class="sheet" id="sheet2"><div class="pane">
+  <h2 id="ttl2">新增購買紀錄</h2>
+  <div class="g2">
+    <div><label>購買日期</label><input id="date" type="date"></div>
+    <div><label>購買通路</label><input id="ch" list="chlist" placeholder="例：全聯、蝦皮"><datalist id="chlist"></datalist></div>
+  </div>
+  <div class="g3">
+    <div><label>總價（元）</label><input id="price" type="number" inputmode="decimal"></div>
+    <div><label>每件規格量</label><input id="qty" type="number" inputmode="decimal"></div>
+    <div><label>單位</label><select id="unit"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>個</option><option>入</option><option>片</option><option>包</option><option>瓶</option><option>張</option><option>抽</option></select></div>
+  </div>
+  <label>件數／入數（買了幾件，預設 1）</label><input id="pack" type="number" inputmode="numeric" value="1">
+  <div class="calc" id="calc">每單位單價：—</div>
+  <label>促銷檔期購買？</label>
+  <div class="seg" id="promoSeg"><button data-v="0">原價</button><button data-v="1">促銷</button></div>
+  <label>這次的備註</label><input id="rnote">
+  <div class="btns"><button class="b2" id="cancel2">取消</button><button class="b3" id="del2" hidden>刪除</button><button class="b1" id="save2">確定</button></div>
+</div></div>
+
+<div id="lock"><div class="lk"><h2 id="lkT">輸入 PIN</h2><div id="dots"></div><div id="lkM"></div><div id="pad"></div><button id="lkX" hidden style="padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card)">取消</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db,items=[],cur=null,isNew=false,img='',buy='',promo=0,rec=null,recIdx=-1,fStatus='all',fCat='全部';
+const rid=()=>'r'+Date.now()+Math.random().toString(36).slice(2,6);
+
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('purchases',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const tx=m=>db.transaction('items',m).objectStore('items');
+const all=()=>new Promise(ok=>{const r=tx('readonly').getAll();r.onsuccess=()=>ok(r.result)});
+const put=o=>new Promise(ok=>{tx('readwrite').put(o).onsuccess=ok});
+const rm=id=>new Promise(ok=>{tx('readwrite').delete(id).onsuccess=ok});
+
+/* 舊版（一個產品一筆價格）自動轉成新版（一個產品多筆購買紀錄） */
+function migrate(o){
+  if(o.buys)return false;
+  o.buys=(o.price||o.qty)?[{id:rid(),date:o.date||'',ch:o.ch||'',price:o.price||'',qty:o.qty||'',unit:o.unit||'g',pack:o.pack||1,promo:o.promo?1:0,note:''}]:[];
+  ['price','qty','unit','pack','date','ch','promo'].forEach(k=>delete o[k]);
+  return true}
+
+function unitPrice(o){
+  const base=(+o.qty||0)*(+o.pack||1),p=+o.price;
+  if(!base||!p)return null;
+  let b=base,u=o.unit;
+  if(u==='kg'){b*=1000;u='g'}else if(u==='L'){b*=1000;u='ml'}
+  if(u==='g'||u==='ml'){const v=p/b*100,big=o.unit==='kg'||o.unit==='L';
+    return{v,label:'/100'+u,key:u,dv:big?v*10:v,dl:big?'/'+o.unit:'/100'+u}}
+  return{v:p/b,label:'/'+u,key:u,dv:p/b,dl:'/'+u};
+}
+const fmt=n=>n>=100?Math.round(n):+n.toFixed(2);
+const latestRec=p=>(p.buys||[]).reduce((a,r)=>!a||(r.date||'')>=(a.date||'')?r:a,null);
+function prodStats(p){
+  const recs=(p.buys||[]).filter(unitPrice),last=latestRec({buys:recs});
+  if(!last)return null;
+  const lu=unitPrice(last),comp=recs.map(unitPrice).filter(u=>u.key===lu.key),vs=comp.map(u=>u.v);
+  return{min:Math.min(...vs),max:Math.max(...vs),mult:lu.dv/lu.v,dl:lu.dl,key:lu.key,extra:recs.length-comp.length}}
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const cats=['全部',...new Set(items.map(i=>i.cat).filter(Boolean))];
+  $('#cats').innerHTML=cats.map(c=>`<span class="chip ${c===fCat?'on':''}" data-c="${esc(c)}">${esc(c)}</span>`).join('');
+  const sts=[['all','全部'],['yes','可回購'],['no','不可回購'],['','未決定']];
+  $('#status').innerHTML=sts.map(([k,l])=>`<span class="chip ${k===fStatus?'on':''}" data-s="${k}">${l} ${k==='all'?items.length:items.filter(i=>(i.buy||'')===k).length}</span>`).join('');
+  const grp={};
+  items.forEach(p=>{const s=prodStats(p);if(s)(grp[(p.cat||'')+'|'+s.key]=grp[(p.cat||'')+'|'+s.key]||[]).push(s.min)});
+  const text=p=>[p.name,p.brand,p.cat,p.note,...(p.buys||[]).map(r=>(r.ch||'')+' '+(r.note||''))].join(' ').toLowerCase();
+  let list=items.filter(i=>(fStatus==='all'||(i.buy||'')===fStatus)&&(fCat==='全部'||i.cat===fCat)&&(!q||text(i).includes(q)));
+  const s=$('#sort').value,lastD=p=>latestRec(p)?.date||'';
+  list.sort((a,b)=>s==='up'?(prodStats(a)?.min??1e18)-(prodStats(b)?.min??1e18):s==='name'?a.name.localeCompare(b.name,'zh-Hant'):lastD(b).localeCompare(lastD(a)));
+  $('#list').innerHTML=list.length?list.map(p=>{
+    const st=prodStats(p),last=latestRec(p),k=(p.cat||'')+'|'+(st?.key||'');
+    const isLow=st&&grp[k].length>1&&st.min===Math.min(...grp[k]);
+    const price=st?(st.min===st.max?'$'+fmt(st.min*st.mult):'$'+fmt(st.min*st.mult)+' ~ $'+fmt(st.max*st.mult))+' <small>'+st.dl+'</small>':'—';
+    return `<div class="card" data-id="${esc(p.id)}"><div class="ph" style="${p.img?`background-image:url(${p.img})`:''}">${p.img?'':'無照片'}
+      ${p.buy?`<span class="tag t-${p.buy}">${p.buy==='yes'?'值得回購':'不回購'}</span>`:''}${last&&last.promo?'<span class="tag t-promo">促銷</span>':''}</div>
+      <div class="info"><div class="nm">${esc(p.name)}</div><div class="mt">${p.brand?esc(p.brand)+'｜':''}${(p.buys||[]).length} 次購買${last&&last.ch?'｜'+esc(last.ch):''}</div>
+      <div class="up">${price}${isLow?'<span class="low">同類最低</span>':''}</div></div></div>`}).join('')
+    :'<div class="empty">還沒有符合的產品。<br>點右下角「＋」新增第一筆。</div>';
+  $('#chlist').innerHTML=[...new Set(items.flatMap(i=>(i.buys||[]).map(r=>r.ch)).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+async function reload(){items=await all();for(const o of items)if(migrate(o))await put(o);render()}
+
+function seg(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)))}
+function fillCat(val){
+  const cats=[...new Set(items.map(i=>i.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  const sel=$('#catSel');
+  sel.innerHTML='<option value="">請選擇類別</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__new">＋新增類別…</option>';
+  $('#cat').value='';
+  sel.value=val&&cats.includes(val)?val:(cats.length?'':'__new');
+  $('#cat').hidden=sel.value!=='__new';
+}
+const catVal=()=>$('#catSel').value==='__new'?$('#cat').value.trim():$('#catSel').value;
+function setPick(){const p=$('#pick');p.style.backgroundImage=img?`url(${img})`:'';p.textContent=img?'':'點此拍照或選擇截圖'}
+
+/* 產品頁 */
+function openSheet(p){
+  isNew=!p;cur=p?JSON.parse(JSON.stringify(p)):{id:'',name:'',brand:'',cat:'',img:'',buy:'',note:'',buys:[]};
+  $('#ttl').textContent=p?'編輯產品':'新增產品';$('#del').hidden=!p;$('#sug').innerHTML='';
+  $('#name').value=cur.name;$('#brand').value=cur.brand||'';$('#note').value=cur.note||'';
+  fillCat(cur.cat);img=cur.img||'';buy=cur.buy||'';setPick();seg('buySeg',buy);renderRecs();
+  $('#sheet').classList.add('show');$('#sheet .pane').scrollTop=0;
+}
+function renderRecs(){
+  const st=prodStats(cur),b=cur.buys.map((r,i)=>({r,i,u:unitPrice(r)})).sort((a,b)=>(b.r.date||'').localeCompare(a.r.date||''));
+  $('#recs').innerHTML=b.length?b.map(({r,i,u})=>{
+    const isMin=st&&u&&u.key===st.key&&u.v===st.min&&st.min!==st.max;
+    return `<div class="rec" data-i="${i}"><div><b>${esc(r.date||'未填日期')}</b> ${esc(r.ch||'')}${r.promo?'<span class="pt">促銷</span>':''}${isMin?'<span class="low">最低</span>':''}
+      <div class="mt">${esc(r.qty||'')}${esc(r.unit)}×${esc(r.pack||1)}${r.note?'｜'+esc(r.note):''}</div></div>
+      <div style="text-align:right"><b>$${esc(r.price)}</b><div class="mt">${u?'$'+fmt(u.dv)+u.dl:'—'}</div></div></div>`}).join('')
+    :'<div class="mt" style="padding:8px 0">還沒有購買紀錄，請點下方按鈕新增。</div>';
+  $('#rangeInfo').textContent=st?`單價 $${fmt(st.min*st.mult)} ~ $${fmt(st.max*st.mult)} ${st.dl}`+(st.extra?`（${st.extra} 筆單位不同未計入）`:''):'';
+}
+function suggest(){
+  const q=$('#name').value.trim().toLowerCase();
+  const m=isNew&&q?items.filter(i=>i.name.toLowerCase().includes(q)||(i.brand||'').toLowerCase().includes(q)).slice(0,4):[];
+  $('#sug').innerHTML=m.map(i=>`<span data-id="${esc(i.id)}">已有：${esc(i.name)}（點此新增購買紀錄）</span>`).join('');
+}
+function shrink(f){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const m=700,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(f)})}
+
+/* 購買紀錄頁 */
+function calc(){const u=unitPrice({price:$('#price').value,qty:$('#qty').value,unit:$('#unit').value,pack:$('#pack').value});
+  $('#calc').textContent=u?`每單位單價：$${fmt(u.dv)} ${u.dl}`+(u.dl!==u.label?`（約 $${fmt(u.v)} ${u.label}）`:''):'每單位單價：—（請填總價與規格量）'}
+function openRec(i){
+  recIdx=i;const prev=latestRec(cur);
+  rec=i>=0?{...cur.buys[i]}:{id:rid(),date:new Date().toISOString().slice(0,10),ch:prev?.ch||'',price:'',qty:prev?.qty||'',unit:prev?.unit||'g',pack:prev?.pack||1,promo:0,note:''};
+  $('#ttl2').textContent=i>=0?'編輯購買紀錄':'新增購買紀錄';$('#del2').hidden=i<0;
+  $('#date').value=rec.date;$('#ch').value=rec.ch;$('#price').value=rec.price;$('#qty').value=rec.qty;$('#unit').value=rec.unit;$('#pack').value=rec.pack;$('#rnote').value=rec.note||'';
+  promo=rec.promo?1:0;seg('promoSeg',promo);calc();$('#sheet2').classList.add('show');
+}
+
+$('#add').onclick=()=>openSheet();
+$('#cancel').onclick=()=>$('#sheet').classList.remove('show');
+$('#file').onchange=async e=>{if(e.target.files[0]){img=await shrink(e.target.files[0]);setPick()}e.target.value=''};
+$('#catSel').onchange=()=>{const n=$('#catSel').value==='__new';$('#cat').hidden=!n;if(n)$('#cat').focus()};
+$('#name').oninput=suggest;
+$('#sug').onclick=e=>{const s=e.target.closest('span');if(s)openSheet(items.find(i=>i.id===s.dataset.id))};
+$('#buySeg').onclick=e=>{const b=e.target.closest('button');if(b){buy=b.dataset.v;seg('buySeg',buy)}};
+$('#addRec').onclick=()=>openRec(-1);
+$('#recs').onclick=e=>{const r=e.target.closest('.rec');if(r)openRec(+r.dataset.i)};
+$('#save').onclick=async()=>{
+  const name=$('#name').value.trim();if(!name){$('#name').focus();return}
+  Object.assign(cur,{name,brand:$('#brand').value.trim(),cat:catVal(),note:$('#note').value,img,buy});
+  if(isNew)cur.id=Date.now()+'';
+  await put(cur);$('#sheet').classList.remove('show');reload()};
+$('#del').onclick=async()=>{if(confirm('確定刪除這個產品與它所有購買紀錄？')){await rm(cur.id);$('#sheet').classList.remove('show');reload()}};
+
+['price','qty','unit','pack'].forEach(id=>$('#'+id).addEventListener('input',calc));
+$('#promoSeg').onclick=e=>{const b=e.target.closest('button');if(b){promo=+b.dataset.v;seg('promoSeg',promo)}};
+$('#cancel2').onclick=()=>$('#sheet2').classList.remove('show');
+$('#save2').onclick=()=>{
+  if(!(+$('#price').value>0)){$('#price').focus();return}
+  Object.assign(rec,{date:$('#date').value,ch:$('#ch').value.trim(),price:$('#price').value,qty:$('#qty').value,unit:$('#unit').value,pack:$('#pack').value||1,promo,note:$('#rnote').value.trim()});
+  if(recIdx>=0)cur.buys[recIdx]=rec;else cur.buys.push(rec);
+  renderRecs();$('#sheet2').classList.remove('show')};
+$('#del2').onclick=()=>{if(confirm('刪除這筆購買紀錄？')){cur.buys.splice(recIdx,1);renderRecs();$('#sheet2').classList.remove('show')}};
+
+$('#list').onclick=e=>{const c=e.target.closest('.card');if(c)openSheet(items.find(i=>i.id===c.dataset.id))};
+$('#cats').onclick=e=>{const c=e.target.closest('.chip');if(c){fCat=c.dataset.c;render()}};
+$('#status').onclick=e=>{const c=e.target.closest('.chip');if(c){fStatus=c.dataset.s;render()}};
+$('#q').oninput=render;$('#sort').onchange=render;
+
+$('#exp').onclick=async()=>{
+  const name='購買紀錄備份-'+new Date().toISOString().slice(0,10)+'.json',data=JSON.stringify(items),C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem&&C.Plugins.Share){
+    try{const r=await C.Plugins.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});
+      await C.Plugins.Share.share({title:name,url:r.uri,dialogTitle:'儲存或傳送備份'})}
+    catch(e){if(!/cancel/i.test(e&&e.message||''))alert('匯出失敗：'+(e&&e.message||e))}
+    return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()};
+$('#impf').onchange=async e=>{try{const a=JSON.parse(await e.target.files[0].text());let n=0;for(const o of a)if(o.id&&o.name){migrate(o);await put(o);n++}await reload();alert('已匯入 '+n+' 筆')}catch{alert('檔案格式不正確')}e.target.value=''};
+
+/* ===== PIN 鎖 ===== */
+const LK='pt_pin',PL=6;let lmode='',buf='',tmp='',fails=0,until=0,lkCb=null;
+const getPin=()=>{try{return JSON.parse(localStorage.getItem(LK)||'null')}catch{return null}};
+async function hp(p,salt){const s=salt+':'+p;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return'x'+h}}
+function pinLabel(){$('#pin').textContent=getPin()?'PIN 鎖：已開啟':'設定 PIN 鎖'}
+function dots(){$('#dots').innerHTML=Array.from({length:PL},(_,i)=>`<i class="${i<buf.length?'on':''}"></i>`).join('')}
+function title(){$('#lkT').textContent=lmode==='set1'?'設定新的 6 位數 PIN':lmode==='set2'?'再輸入一次確認':'輸入 PIN'}
+function showLock(mode,canCancel,cb){lmode=mode;buf='';tmp='';lkCb=cb||null;$('#lkX').hidden=!canCancel;$('#lkM').textContent='';title();dots();$('#lock').classList.add('show')}
+function hideLock(){$('#lock').classList.remove('show');pinLabel()}
+async function submit(){
+  const v=buf;buf='';dots();
+  if(lmode==='unlock'||lmode==='verify'){
+    const p=getPin();
+    if(p&&await hp(v,p.salt)===p.hash){fails=0;const cb=lkCb;hideLock();cb&&cb()}
+    else{fails++;$('#lkM').textContent='PIN 錯誤';if(fails>=5){until=Date.now()+30000;fails=0;$('#lkM').textContent='錯誤次數過多，請 30 秒後再試'}}
+  }else if(lmode==='set1'){tmp=v;lmode='set2';title();$('#lkM').textContent=''}
+  else if(lmode==='set2'){
+    if(v===tmp){const salt=Math.random().toString(36).slice(2)+Date.now();localStorage.setItem(LK,JSON.stringify({salt,hash:await hp(v,salt)}));hideLock();alert('PIN 鎖已設定。忘記 PIN 無法找回，請記得定期匯出備份。')}
+    else{lmode='set1';title();$('#lkM').textContent='兩次不一致，請重新設定'}
+  }}
+$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<div></div><button data-k="0">0</button><button data-k="x">⌫</button>';
+$('#pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(Date.now()<until){$('#lkM').textContent='請稍後再試';return}
+  if(b.dataset.k==='x')buf=buf.slice(0,-1);else if(buf.length<PL)buf+=b.dataset.k;
+  dots();if(buf.length===PL)submit()};
+$('#lkX').onclick=hideLock;
+$('#pin').onclick=()=>{if(!getPin()){showLock('set1',true);return}
+  showLock('verify',true,()=>{if(confirm('要關閉 PIN 鎖嗎？\n按「取消」可改設新的 PIN。')){localStorage.removeItem(LK);pinLabel()}else showLock('set1',true)})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&getPin()&&!$('#lock').classList.contains('show'))showLock('unlock',false)});
+pinLabel();if(getPin())showLock('unlock',false);
+
+openDB().then(d=>{db=d;reload()}).catch(()=>{$('#list').innerHTML='<div class="empty">此瀏覽器無法儲存資料，請改用 Chrome 開啟。</div>'});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
