@@ -45,6 +45,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
 label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .pick{height:170px;border-radius:var(--r);border:2px dashed var(--line);background:var(--card) center/contain no-repeat;display:grid;place-items:center;color:var(--sub);cursor:pointer;margin:0;font-size:15px}
+.pbtn{margin:0;text-align:center;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
 .seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .seg button.on[data-v="yes"]{background:var(--yes);color:#fff;border-color:var(--yes)}
 .seg button.on[data-v="no"]{background:var(--no);color:#fff;border-color:var(--no)}
@@ -87,7 +88,9 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 
 <div class="sheet" id="sheet"><div class="pane">
   <h2 id="ttl">新增產品</h2>
-  <label class="pick" id="pick" for="file">點此拍照或選擇截圖</label>
+  <div class="pick" id="pick">尚未選擇照片</div>
+  <div class="g2" style="margin-top:8px"><label class="pbtn" for="fileCam">拍照</label><label class="pbtn" for="file">相簿／截圖</label></div>
+  <input type="file" id="fileCam" accept="image/*" capture="environment" class="vh">
   <input type="file" id="file" accept="image/*" class="vh">
   <label>產品名稱</label><input id="name" placeholder="輸入名稱，會自動比對已記錄的產品">
   <div class="sug" id="sug"></div>
@@ -197,7 +200,7 @@ function fillCat(val){
   $('#cat').hidden=sel.value!=='__new';
 }
 const catVal=()=>$('#catSel').value==='__new'?$('#cat').value.trim():$('#catSel').value;
-function setPick(){const p=$('#pick');p.style.backgroundImage=img?`url(${img})`:'';p.textContent=img?'':'點此拍照或選擇截圖'}
+function setPick(){const p=$('#pick');p.style.backgroundImage=img?`url(${img})`:'';p.textContent=img?'':'尚未選擇照片'}
 
 /* 產品頁 */
 function openSheet(p){
@@ -239,7 +242,7 @@ function openRec(i){
 
 $('#add').onclick=()=>openSheet();
 $('#cancel').onclick=()=>$('#sheet').classList.remove('show');
-$('#file').onchange=async e=>{if(e.target.files[0]){img=await shrink(e.target.files[0]);setPick()}e.target.value=''};
+['#file','#fileCam'].forEach(id=>$(id).onchange=async e=>{if(e.target.files[0]){img=await shrink(e.target.files[0]);setPick()}e.target.value=''});
 $('#catSel').onchange=()=>{const n=$('#catSel').value==='__new';$('#cat').hidden=!n;if(n)$('#cat').focus()};
 $('#name').oninput=suggest;
 $('#sug').onclick=e=>{const s=e.target.closest('span');if(s)openSheet(items.find(i=>i.id===s.dataset.id))};
