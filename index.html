@@ -84,6 +84,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 </header>
 <div class="grid" id="list"></div>
 <div class="menu"><a id="exp">匯出備份</a><a id="pin">設定 PIN 鎖</a><label id="imp" for="impf" style="text-decoration:underline;margin:0 8px;color:var(--ink)">匯入備份</label><input type="file" id="impf" accept=".json,application/json" class="vh"></div>
+<div class="menu" style="padding-top:0"><span id="ver"></span><a id="reload">重新載入最新版</a></div>
 <button class="fab" id="add" aria-label="新增產品">＋</button>
 
 <div class="sheet" id="sheet"><div class="pane">
@@ -128,6 +129,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 <div id="lock"><div class="lk"><h2 id="lkT">輸入 PIN</h2><div id="dots"></div><div id="lkM"></div><div id="pad"></div><button id="lkX" hidden style="padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card)">取消</button></div></div>
 
 <script>
+const VERSION='v2.1（2026-12-06）';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db,items=[],cur=null,isNew=false,img='',buy='',promo=0,rec=null,recIdx=-1,fStatus='all',fCat='全部';
@@ -313,6 +315,10 @@ $('#pin').onclick=()=>{if(!getPin()){showLock('set1',true);return}
   showLock('verify',true,()=>{if(confirm('要關閉 PIN 鎖嗎？\n按「取消」可改設新的 PIN。')){localStorage.removeItem(LK);pinLabel()}else showLock('set1',true)})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&getPin()&&!$('#lock').classList.contains('show'))showLock('unlock',false)});
 pinLabel();if(getPin())showLock('unlock',false);
+$('#ver').textContent='版本 '+VERSION;
+$('#reload').onclick=async()=>{ /* 只清程式快取，不會動到購買紀錄 */
+  try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}
+  location.reload()};
 
 openDB().then(d=>{db=d;reload()}).catch(()=>{$('#list').innerHTML='<div class="empty">此瀏覽器無法儲存資料，請改用 Chrome 開啟。</div>'});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
