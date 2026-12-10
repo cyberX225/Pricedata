@@ -26,7 +26,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
 .card{background:var(--card);border-radius:var(--r);overflow:hidden;cursor:pointer;border:1px solid var(--line)}
 .ph{aspect-ratio:1;background:var(--line) center/cover;position:relative;display:grid;place-items:center;color:var(--sub);font-size:13px}
 .tag{position:absolute;left:8px;top:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
-.t-yes{background:var(--yes)}.t-no{background:var(--no)}
+.t-yes{background:var(--yes)}.t-no{background:var(--no)}.t-meh{background:#7d6a9c}
 .t-promo{left:auto;right:8px;background:var(--promo);color:#3b2a00}
 .info{padding:9px 11px 11px}
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,6 +49,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .seg button.on[data-v="yes"]{background:var(--yes);color:#fff;border-color:var(--yes)}
 .seg button.on[data-v="no"]{background:var(--no);color:#fff;border-color:var(--no)}
+.seg button.on[data-v="meh"]{background:#7d6a9c;color:#fff;border-color:#7d6a9c}
 .seg button.on[data-v=""],.seg button.on[data-v="1"],.seg button.on[data-v="0"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .calc{margin-top:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
 .btns{display:flex;gap:8px;margin-top:16px}
@@ -97,8 +98,8 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
   <div class="sug" id="sug"></div>
   <label>廠商／品牌名稱</label><input id="brand" placeholder="例：統一、花王">
   <label>類別</label><select id="catSel"></select><input id="cat" placeholder="輸入新類別" style="margin-top:6px" hidden>
-  <label>值得回購？</label>
-  <div class="seg" id="buySeg"><button data-v="yes">值得</button><button data-v="">未決定</button><button data-v="no">不回購</button></div>
+  <label>是否回購？</label>
+  <div class="seg" id="buySeg"><button data-v="yes">可回購</button><button data-v="no">不回購</button><button data-v="meh">雞肋</button><button data-v="">未決定</button></div>
   <label>備註</label><textarea id="note" rows="2"></textarea>
   <div class="rh"><b>購買紀錄</b><span class="mt" id="rangeInfo"></span></div>
   <div id="recs"></div>
@@ -129,7 +130,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 <div id="lock"><div class="lk"><h2 id="lkT">輸入 PIN</h2><div id="dots"></div><div id="lkM"></div><div id="pad"></div><button id="lkX" hidden style="padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card)">取消</button></div></div>
 
 <script>
-const VERSION='v2.1（2026-12-06）';
+const VERSION='v2.2（2026-12-10）';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db,items=[],cur=null,isNew=false,img='',buy='',promo=0,rec=null,recIdx=-1,fStatus='all',fCat='全部';
@@ -171,7 +172,7 @@ function render(){
   const q=$('#q').value.trim().toLowerCase();
   const cats=['全部',...new Set(items.map(i=>i.cat).filter(Boolean))];
   $('#cats').innerHTML=cats.map(c=>`<span class="chip ${c===fCat?'on':''}" data-c="${esc(c)}">${esc(c)}</span>`).join('');
-  const sts=[['all','全部'],['yes','可回購'],['no','不可回購'],['','未決定']];
+  const sts=[['all','全部'],['yes','可回購'],['no','不回購'],['meh','雞肋'],['','未決定']];
   $('#status').innerHTML=sts.map(([k,l])=>`<span class="chip ${k===fStatus?'on':''}" data-s="${k}">${l} ${k==='all'?items.length:items.filter(i=>(i.buy||'')===k).length}</span>`).join('');
   const grp={};
   items.forEach(p=>{const s=prodStats(p);if(s)(grp[(p.cat||'')+'|'+s.key]=grp[(p.cat||'')+'|'+s.key]||[]).push(s.min)});
@@ -184,7 +185,7 @@ function render(){
     const isLow=st&&grp[k].length>1&&st.min===Math.min(...grp[k]);
     const price=st?(st.min===st.max?'$'+fmt(st.min*st.mult):'$'+fmt(st.min*st.mult)+' ~ $'+fmt(st.max*st.mult))+' <small>'+st.dl+'</small>':'—';
     return `<div class="card" data-id="${esc(p.id)}"><div class="ph" style="${p.img?`background-image:url(${p.img})`:''}">${p.img?'':'無照片'}
-      ${p.buy?`<span class="tag t-${p.buy}">${p.buy==='yes'?'值得回購':'不回購'}</span>`:''}${last&&last.promo?'<span class="tag t-promo">促銷</span>':''}</div>
+      ${p.buy?`<span class="tag t-${p.buy}">${({yes:'可回購',no:'不回購',meh:'雞肋'})[p.buy]||''}</span>`:''}${last&&last.promo?'<span class="tag t-promo">促銷</span>':''}</div>
       <div class="info"><div class="nm">${esc(p.name)}</div><div class="mt">${p.brand?esc(p.brand)+'｜':''}${(p.buys||[]).length} 次購買${last&&last.ch?'｜'+esc(last.ch):''}</div>
       <div class="up">${price}${isLow?'<span class="low">同類最低</span>':''}</div></div></div>`}).join('')
     :'<div class="empty">還沒有符合的產品。<br>點右下角「＋」新增第一筆。</div>';
