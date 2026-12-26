@@ -117,7 +117,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
   <div class="g3">
     <div><label>總價（元）</label><input id="price" type="number" inputmode="decimal"></div>
     <div><label>每件規格量</label><input id="qty" type="number" inputmode="decimal"></div>
-    <div><label>單位</label><select id="unit"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>個</option><option>入</option><option>片</option><option>包</option><option>瓶</option><option>張</option><option>抽</option></select></div>
+    <div><label>單位</label><select id="unit"></select><input id="unitNew" placeholder="輸入單位，例：碗" style="margin-top:6px" hidden></div>
   </div>
   <label>件數／入數（買了幾件，預設 1）</label><input id="pack" type="number" inputmode="numeric" value="1">
   <div class="calc" id="calc">每單位單價：—</div>
@@ -130,7 +130,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 <div id="lock"><div class="lk"><h2 id="lkT">輸入 PIN</h2><div id="dots"></div><div id="lkM"></div><div id="pad"></div><button id="lkX" hidden style="padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card)">取消</button></div></div>
 
 <script>
-const VERSION='v2.2（2026-12-10）';
+const VERSION='v2.3（2026-12-27）';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db,items=[],cur=null,isNew=false,img='',buy='',promo=0,rec=null,recIdx=-1,fStatus='all',fCat='全部';
@@ -233,13 +233,20 @@ function shrink(f){return new Promise(ok=>{const r=new FileReader();r.onload=()=
   c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(f)})}
 
 /* 購買紀錄頁 */
-function calc(){const u=unitPrice({price:$('#price').value,qty:$('#qty').value,unit:$('#unit').value,pack:$('#pack').value});
+const BASE_UNITS=['g','kg','ml','L','個','入','片','包','瓶','罐','袋','盒','碗','杯','條','支','顆','塊','張','抽','捲','組','份','件','雙','粒'];
+function fillUnit(val){
+  const used=[...new Set(items.flatMap(i=>(i.buys||[]).map(r=>r.unit)).filter(u=>u&&!BASE_UNITS.includes(u)))];
+  const list=[...BASE_UNITS,...used];if(val&&!list.includes(val))list.push(val);
+  $('#unit').innerHTML=list.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')+'<option value="__new">＋自訂單位…</option>';
+  $('#unit').value=val||'g';$('#unitNew').hidden=true;$('#unitNew').value=''}
+const unitVal=()=>$('#unit').value==='__new'?$('#unitNew').value.trim():$('#unit').value;
+function calc(){const u=unitPrice({price:$('#price').value,qty:$('#qty').value,unit:unitVal(),pack:$('#pack').value});
   $('#calc').textContent=u?`每單位單價：$${fmt(u.dv)} ${u.dl}`+(u.dl!==u.label?`（約 $${fmt(u.v)} ${u.label}）`:''):'每單位單價：—（請填總價與規格量）'}
 function openRec(i){
   recIdx=i;const prev=latestRec(cur);
   rec=i>=0?{...cur.buys[i]}:{id:rid(),date:new Date().toISOString().slice(0,10),ch:prev?.ch||'',price:'',qty:prev?.qty||'',unit:prev?.unit||'g',pack:prev?.pack||1,promo:0,note:''};
   $('#ttl2').textContent=i>=0?'編輯購買紀錄':'新增購買紀錄';$('#del2').hidden=i<0;
-  $('#date').value=rec.date;$('#ch').value=rec.ch;$('#price').value=rec.price;$('#qty').value=rec.qty;$('#unit').value=rec.unit;$('#pack').value=rec.pack;$('#rnote').value=rec.note||'';
+  $('#date').value=rec.date;$('#ch').value=rec.ch;$('#price').value=rec.price;$('#qty').value=rec.qty;fillUnit(rec.unit);$('#pack').value=rec.pack;$('#rnote').value=rec.note||'';
   promo=rec.promo?1:0;seg('promoSeg',promo);calc();$('#sheet2').classList.add('show');
 }
 
@@ -259,12 +266,14 @@ $('#save').onclick=async()=>{
   await put(cur);$('#sheet').classList.remove('show');reload()};
 $('#del').onclick=async()=>{if(confirm('確定刪除這個產品與它所有購買紀錄？')){await rm(cur.id);$('#sheet').classList.remove('show');reload()}};
 
-['price','qty','unit','pack'].forEach(id=>$('#'+id).addEventListener('input',calc));
+['price','qty','unitNew','pack'].forEach(id=>$('#'+id).addEventListener('input',calc));
+$('#unit').addEventListener('change',()=>{const n=$('#unit').value==='__new';$('#unitNew').hidden=!n;if(n)$('#unitNew').focus();calc()});
 $('#promoSeg').onclick=e=>{const b=e.target.closest('button');if(b){promo=+b.dataset.v;seg('promoSeg',promo)}};
 $('#cancel2').onclick=()=>$('#sheet2').classList.remove('show');
 $('#save2').onclick=()=>{
   if(!(+$('#price').value>0)){$('#price').focus();return}
-  Object.assign(rec,{date:$('#date').value,ch:$('#ch').value.trim(),price:$('#price').value,qty:$('#qty').value,unit:$('#unit').value,pack:$('#pack').value||1,promo,note:$('#rnote').value.trim()});
+  if(!unitVal()){$('#unitNew').focus();return}
+  Object.assign(rec,{date:$('#date').value,ch:$('#ch').value.trim(),price:$('#price').value,qty:$('#qty').value,unit:unitVal(),pack:$('#pack').value||1,promo,note:$('#rnote').value.trim()});
   if(recIdx>=0)cur.buys[recIdx]=rec;else cur.buys.push(rec);
   renderRecs();$('#sheet2').classList.remove('show')};
 $('#del2').onclick=()=>{if(confirm('刪除這筆購買紀錄？')){cur.buys.splice(recIdx,1);renderRecs();$('#sheet2').classList.remove('show')}};
